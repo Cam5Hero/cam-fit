@@ -1,4 +1,4 @@
-const VERSION = 'camfit-v1.5.0';
+const VERSION = 'camfit-v1.5.1';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/util.js', './js/store.js', './js/logic.js', './js/charts.js', './js/ui.js',

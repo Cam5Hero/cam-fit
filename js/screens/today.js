@@ -1,4 +1,4 @@
-import { S, save } from '../store.js';
+import { S, save, welcomeTitle } from '../store.js';
 import { ymd, fmtDate, esc, num, fmtNum, fmtW, round1, diffDays, addDays, DOW_LONG, dowKey, avg } from '../util.js';
 import { sessionType, TYPES, isLift, phase, exercisesFor, getWorkout, dayTotals, avgOn, bandAt, workoutsThisWeek, stretchStreak, ensureDaily, validSets, activeRoutine } from '../logic.js';
 import { ring } from '../charts.js';
@@ -14,7 +14,7 @@ export function render() {
   const ref = S.meta.lastExport || S.meta.created;
   const since = ref ? Math.floor((Date.now() - new Date(ref).getTime()) / 864e5) : 0;
   const hasData = S.weights.length || Object.keys(S.workouts).length || Object.keys(S.food).length;
-  let h = `<header class="top"><div><h1>Today</h1><div class="sub">${esc(fmtDate(t, { weekday: 'long', month: 'long', day: 'numeric' }))}</div></div><span class="meta-note">Week ${ph.week} · ${ph.label}</span></header>`;
+  let h = `<header class="top today-head"><div><div class="welcome">${esc(welcomeTitle())}</div><h1>Today</h1><div class="sub">${esc(fmtDate(t, { weekday: 'long', month: 'long', day: 'numeric' }))}</div></div><span class="meta-note">Week ${ph.week} · ${ph.label}</span></header>`;
   if (hasData && since >= 14) h += `<button class="banner" data-act="today.goSettings"><span style="font-size:22px">⚠️</span><span><b>${S.meta.lastExport ? 'Last backup was ' + since + ' days ago.' : 'No backup yet.'}</b><br><span class="muted">Your data lives only on this phone. Tap to export a backup.</span></span></button>`;
 
   // session

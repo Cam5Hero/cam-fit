@@ -328,3 +328,7 @@ ol.steps li:first-child{border-top:0}
 .rt-group:last-child{margin-bottom:0}
 .rt-ex{padding:8px 0;border-top:1px solid var(--line-soft)}
 .rt-ex:first-of-type{border-top:0}
+
+.today-head{align-items:flex-start}
+.welcome{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:-.01em;margin:0 0 6px;overflow-wrap:anywhere}
+.today-head h1{font-size:30px}

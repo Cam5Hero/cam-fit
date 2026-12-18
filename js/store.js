@@ -5,6 +5,17 @@ const KEY = 'camfit.v1';
 export const S = {};
 
 export const PROFILE_KEYS = ['startDate', 'startWeight', 'goalWeight', 'paceLow', 'paceHigh', 'kcalTarget', 'proteinTarget', 'kcalFloor', 'stepTarget'];
+// First name is optional and only personalizes the greeting/title; it is never required for setup.
+export const FIRST_NAME_MAX = 24;
+export function cleanFirstName(v) {
+  return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, FIRST_NAME_MAX).trim() : '';
+}
+export function appName() {
+  const n = cleanFirstName(S.settings?.firstName);
+  return n ? n + ' Fit' : 'Fit';
+}
+export const welcomeTitle = () => 'Welcome to ' + appName();
+
 export const needsSetup = () => !S.meta?.setupDone;
 
 export function defaults() {
@@ -16,7 +27,8 @@ export function defaults() {
     settings: {
       startDate: null, startWeight: null, goalWeight: null, paceLow: null, paceHigh: null,
       kcalTarget: null, proteinTarget: null, kcalFloor: null, stepTarget: null,
-      programStart: ymd(), upperInc: 5, lowerInc: 10
+      programStart: ymd(), upperInc: 5, lowerInc: 10,
+      firstName: ''
     },
     split: cloneSplit(r.split),
     plans: clonePlans(r.plans),
@@ -33,14 +45,15 @@ export function defaults() {
 const filled = v => v !== null && v !== undefined && v !== '';
 
 export function normalize(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Not a Cam Fit backup file.');
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Not a Fit backup file.');
   const src = obj.data && typeof obj.data === 'object' ? obj.data : obj;
-  if (!src.settings && !src.weights && !src.workouts && !src.food) throw new Error('This file has no Cam Fit data in it.');
+  if (!src.settings && !src.weights && !src.workouts && !src.food) throw new Error('This file has no Fit data in it.');
   const d = defaults();
   const out = { ...d };
   const routine = getRoutine(typeof src.routineId === 'string' ? src.routineId : DEFAULT_ROUTINE_ID);
   out.routineId = routine.id;
   out.settings = { ...d.settings, ...(src.settings || {}) };
+  out.settings.firstName = cleanFirstName(out.settings.firstName);
   out.split = cloneSplit(routine.split);
   for (const k of Object.keys(out.split)) if (src.split && src.split[k]) out.split[k] = { ...out.split[k], ...src.split[k] };
   const defPlans = clonePlans(routine.plans);

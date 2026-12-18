@@ -1,4 +1,4 @@
-import { load, onSaveError, needsSetup } from './store.js';
+import { load, onSaveError, needsSetup, appName } from './store.js';
 import * as setup from './screens/setup.js';
 import { ui, toast } from './ui.js';
 import * as today from './screens/today.js';
@@ -27,6 +27,7 @@ function renderTabs() {
 function rerender() {
   const y = app.scrollTop;
   if (needsSetup()) {
+    document.title = 'Fit';
     app.innerHTML = setup.render();
     app.scrollTop = y;
     bar.innerHTML = '';
@@ -34,6 +35,7 @@ function rerender() {
     return;
   }
   document.body.classList.remove('setup');
+  document.title = appName();
   app.innerHTML = TABS.find(t => t.id === cur).mod.render();
   app.scrollTop = y;
   renderTabs();
