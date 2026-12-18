@@ -1,0 +1,18 @@
+export const pad = n => String(n).padStart(2, '0');
+export const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+export const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+export const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
+export const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+export const DOW_LONG = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+export const dowKey = s => DOW[parse(s).getDay()];
+export const weekStart = s => addDays(s, -((parse(s).getDay() + 6) % 7));
+export const fmtDate = (s, o) => parse(s).toLocaleDateString(undefined, o || { weekday: 'short', month: 'short', day: 'numeric' });
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+export const num = v => { if (v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+export const round1 = n => Math.round(n * 10) / 10;
+export const roundTo = (n, step) => Math.round(n / step) * step;
+export const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+export const fmtNum = n => n == null ? '–' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 });
+export const fmtW = n => n == null ? '–' : (Math.round(n * 10) / 10).toFixed(1);
