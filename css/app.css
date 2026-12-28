@@ -664,3 +664,16 @@ body:not(.bg-off) #app > p.small.muted:last-child{
 :root[data-theme="light"] body:not(.bg-off) .diag-toggle{color:#234a36;background:rgba(250,249,246,.50)}
 :root[data-theme="light"] body:not(.bg-off) .btn.danger{color:#6e3434}
 :root[data-theme="light"] body:not(.bg-off) .btn.icon.danger, :root[data-theme="light"] body:not(.bg-off) .btn.sm.danger{background:rgba(250,249,246,.50)}
+
+/* ===== v1.10.0: account ===== */
+.acct-back{margin:0 0 14px}
+.acct-card .acct-seg{margin-bottom:16px}
+.acct-email{font-size:18px;font-weight:700;overflow-wrap:break-word;word-break:normal}
+.acct-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.linkbtn{appearance:none;background:transparent;border:0;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.acct-msg{color:var(--text);font-weight:600}
+#sync-conflict .btn{margin-top:0}
+.side-account{margin-top:auto}
+.side-account + .side-foot{margin-top:12px}
+
+.acct-card,.acct-back{max-width:560px}

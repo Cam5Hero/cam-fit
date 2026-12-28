@@ -116,9 +116,11 @@ export function applyRoutine(routineId) {
 }
 
 let onError = () => {};
+let onSaved = () => {};
+export const onSavedChange = f => { onSaved = f; };
 export const onSaveError = f => { onError = f; };
 export function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); try { onSaved(); } catch (e) {} return true; }
   catch (e) { onError(e); return false; }
 }
 export function resetAll() { setState(defaults()); save(); }

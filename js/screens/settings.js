@@ -4,6 +4,7 @@ import { ymd, esc, num, fmtDate, DOW_LONG, uid, fmtNum } from '../util.js';
 import { TYPES, goalDates, weekNumber, activePlanKeys, activeRoutine } from '../logic.js';
 import { ui, toast } from '../ui.js';
 import { themeSegmentHtml } from '../theme.js';
+import { settingsCard } from '../account.js';
 import { ACTIVITY, SEXES, LOSE_PACES, GAIN_PACES, estimate, goalKind, defaultPace } from '../calc.js';
 
 let persisted = null;
@@ -67,8 +68,9 @@ export function render() {
   const splitTypes = [...planKeys, 'walk', 'rest'];
   h += `<section class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Weekly split</h2><span class="chip">${esc(activeRoutine().name)}</span></div>${Object.keys(DOW_LONG).map(k => `<div class="field"><label class="f">${DOW_LONG[k]}</label><div class="grid2" style="grid-template-columns:1fr 1.3fr"><select data-in="split.type" data-d="${k}">${splitTypes.map(t => `<option value="${t}" ${S.split[k].type === t ? 'selected' : ''}>${TYPES[t]?.short || t}</option>`).join('')}</select><input data-in="split.cardio" data-d="${k}" value="${esc(S.split[k].cardio)}" placeholder="Cardio / note"></div></div>`).join('')}</section>`;
   h += planKeys.map((pk, idx) => `<section class="card"><h2>${esc(TYPES[pk]?.label || pk)} exercises</h2>${exEditor(pk)}<button class="btn sm block" data-act="set.addEx" data-t="${pk}">+ Add exercise</button>${idx === planKeys.length - 1 ? '<p class="small muted" style="margin:10px 0 0">"Old lb" is your old working weight. It sets the week 1–2 starting suggestion.</p>' : ''}</section>`).join('');
+  h += settingsCard();
   h += `<section class="card"><h2>Backup &amp; data</h2><p class="small muted" style="margin:0 0 12px">All your data is stored only on this phone. iOS can erase a Home Screen app's storage if the phone runs low on space or the app goes unused for a long time. Export a backup now and then (weekly is good).</p><div class="small" style="margin-bottom:12px">Last export: <b>${le ? esc(new Date(le).toLocaleString()) : 'never'}</b><br>Storage protection: <b>${persisted === true ? 'granted' : persisted === false ? 'not granted (export backups!)' : 'unknown'}</b></div><button class="btn primary block" data-act="set.export">Export backup (JSON)</button><div class="grid2" style="margin-top:10px"><label class="btn file">Import file<input type="file" accept="application/json,.json" data-in="importFile"></label><button class="btn" data-act="set.copy">Copy JSON</button></div><details style="margin-top:12px"><summary class="small muted" style="min-height:44px;display:flex;align-items:center">Import by pasting JSON</summary><textarea id="paste" placeholder="Paste a backup here" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><button class="btn block" style="margin-top:8px" data-act="set.paste">Import pasted JSON</button></details><div class="divider"></div><button class="btn danger block" data-act="set.reset">Erase all data</button></section>`;
-  h += `<p class="small muted" style="text-align:center">${esc(appName())} v1.9.1 · works offline · no account, no cloud</p>`;
+  h += `<p class="small muted" style="text-align:center">${esc(appName())} v1.10.0 · works offline · account optional</p>`;
   return h;
 }
 

@@ -2,6 +2,8 @@ import { load, onSaveError, needsSetup, appName, S } from './store.js';
 import * as setup from './screens/setup.js';
 import { ui, toast } from './ui.js';
 import * as theme from './theme.js';
+import * as account from './account.js';
+import { onSavedChange } from './store.js';
 import * as today from './screens/today.js';
 import * as train from './screens/train.js';
 import * as food from './screens/food.js';
@@ -17,7 +19,7 @@ const TABS = [
   { id: 'settings', label: 'Settings', mod: settings, icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' }
 ];
 const ACTIONS = {}, INPUTS = {};
-for (const t of [...TABS, { mod: setup }, { mod: meals }, { mod: theme }]) { Object.assign(ACTIONS, t.mod.actions || {}); Object.assign(INPUTS, t.mod.inputs || {}); }
+for (const t of [...TABS, { mod: setup }, { mod: meals }, { mod: theme }, { mod: account }]) { Object.assign(ACTIONS, t.mod.actions || {}); Object.assign(INPUTS, t.mod.inputs || {}); }
 
 const app = document.getElementById('app'), bar = document.getElementById('tabbar');
 let cur = TABS.find(t => '#/' + t.id === location.hash)?.id || 'today';
@@ -34,7 +36,7 @@ window.__rerender = () => rerender();
 function syncBackground() {
   const on = S.settings?.tabBackgrounds !== false;
   document.body.classList.toggle('bg-off', !on);
-  const key = needsSetup() ? 'today' : cur;
+  const key = needsSetup() ? 'today' : (cur === 'account' ? 'settings' : cur);
   document.querySelectorAll('.bg-layer').forEach(el => el.classList.toggle('on', el.dataset.bg === key));
   document.body.dataset.bg = key;
 }
@@ -51,7 +53,7 @@ function renderSidebar() {
   if (needsSetup()) { side.innerHTML = ''; return; }
   side.innerHTML = '<div class="side-brand"><div class="side-name">' + appName().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</div><div class="side-sub">Training · Food · Progress</div></div>' +
     '<div class="side-nav">' + TABS.map(t => '<button class="side-link ' + (t.id === cur ? 'on' : '') + '" data-tab="' + t.id + '" ' + (t.id === cur ? 'aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t.icon + '</svg><span>' + t.label + '</span></button>').join('') + '</div>' +
-    '<div class="side-foot">' + theme.themeToggleHtml() + '</div>';
+    '<button class="side-link side-account ' + (cur === 'account' ? 'on' : '') + '" data-act="acct.open"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account</span></button>' + '<div class="side-foot">' + theme.themeToggleHtml() + '</div>';
 }
 
 // Desktop (>= 900px): group the screen's top-level blocks into a 2-column grid.
@@ -62,7 +64,7 @@ function arrangeDesktop() {
   const kids = [...app.children];
   if (!kids.length) return;
   const setup = needsSetup();
-  const screen = setup ? 'setup' : cur;
+  const screen = setup ? 'setup' : (cur === 'account' ? 'settings' : cur);
   const span = [], left = [], right = [];
   const isSpan = el => el.matches('header.top, .seg, .datenav, .banner');
   const h2 = el => (el.querySelector('h2')?.textContent || '').trim();
@@ -132,6 +134,17 @@ function rerender() {
   const y = scrollY();
   syncBackground();
   theme.applyTheme();
+  if (needsSetup() && account.isAccountView()) {
+    document.title = 'Account';
+    app.innerHTML = account.render();
+    addThemeToggle();
+    bar.innerHTML = '';
+    document.body.classList.add('setup');
+    arrangeDesktop();
+    renderSidebar();
+    setScroll(y);
+    return;
+  }
   if (needsSetup()) {
     document.title = 'Fit';
     app.innerHTML = setup.render();
@@ -145,6 +158,16 @@ function rerender() {
     return;
   }
   document.body.classList.remove('setup');
+  if (account.isAccountView()) {
+    document.title = 'Account';
+    app.innerHTML = account.render();
+    app.scrollTop = y;
+    arrangeDesktop();
+    renderSidebar();
+    renderTabs();
+    setScroll(y);
+    return;
+  }
   document.title = appName();
   app.innerHTML = TABS.find(t => t.id === cur).mod.render();
   addThemeToggle();
@@ -155,6 +178,7 @@ function rerender() {
   setScroll(y);
 }
 function go(id) {
+  account.closeAccountQuiet?.();
   if (id !== cur) { cur = id; TABS.find(t => t.id === id).mod.enter?.(); (desk() ? window.scrollTo(0, 0) : app.scrollTop = 0); try { history.replaceState(null, '', '#/' + id); } catch (e) {} }
   else if (!arguments[1]) setScroll(0);
   rerender();
@@ -181,7 +205,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 onSaveError(() => toast('Could not save: phone storage is full or blocked. Export a backup!'));
 
 load();
+onSavedChange(() => account.onLocalSave());
 rerender();
+account.init().then(() => { if (location.hash === '#/account') account.openAccount(); else ui.rerender?.(); }).catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
 
 window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => rerender());
