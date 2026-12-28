@@ -1,8 +1,8 @@
-const VERSION = 'camfit-v1.6.0';
+const VERSION = 'camfit-v1.7.0';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/util.js', './js/store.js', './js/logic.js', './js/charts.js', './js/ui.js',
-  './js/screens/today.js', './js/screens/train.js', './js/screens/food.js', './js/screens/progress.js', './js/screens/settings.js', './js/screens/setup.js', './js/backup.js', './js/recipes.js', './js/tips.js', './js/screens/meals.js', './js/routines.js', './js/calc.js', './js/diagrams.js',
+  './js/screens/today.js', './js/screens/train.js', './js/screens/food.js', './js/screens/progress.js', './js/screens/settings.js', './js/screens/setup.js', './js/backup.js', './js/recipes.js', './js/tips.js', './js/screens/meals.js', './js/routines.js', './js/calc.js', './js/theme.js', './js/diagrams.js',
   './icons/apple-touch-icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/favicon-32.png'
 ];
 self.addEventListener('install', e => {

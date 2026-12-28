@@ -1,6 +1,7 @@
 import { load, onSaveError, needsSetup, appName } from './store.js';
 import * as setup from './screens/setup.js';
 import { ui, toast } from './ui.js';
+import * as theme from './theme.js';
 import * as today from './screens/today.js';
 import * as train from './screens/train.js';
 import * as food from './screens/food.js';
@@ -16,7 +17,7 @@ const TABS = [
   { id: 'settings', label: 'Settings', mod: settings, icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' }
 ];
 const ACTIONS = {}, INPUTS = {};
-for (const t of [...TABS, { mod: setup }, { mod: meals }]) { Object.assign(ACTIONS, t.mod.actions || {}); Object.assign(INPUTS, t.mod.inputs || {}); }
+for (const t of [...TABS, { mod: setup }, { mod: meals }, { mod: theme }]) { Object.assign(ACTIONS, t.mod.actions || {}); Object.assign(INPUTS, t.mod.inputs || {}); }
 
 const app = document.getElementById('app'), bar = document.getElementById('tabbar');
 let cur = TABS.find(t => '#/' + t.id === location.hash)?.id || 'today';
@@ -24,11 +25,19 @@ let cur = TABS.find(t => '#/' + t.id === location.hash)?.id || 'today';
 function renderTabs() {
   bar.innerHTML = TABS.map(t => `<button class="tab ${t.id === cur ? 'on' : ''}" data-tab="${t.id}" aria-label="${t.label}" ${t.id === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${t.label}</span></button>`).join('');
 }
+function addThemeToggle() {
+  const top = app.querySelector('header.top');
+  if (top && !top.querySelector('.theme-toggle')) top.insertAdjacentHTML('beforeend', theme.themeToggleHtml());
+}
+window.__rerender = () => rerender();
+
 function rerender() {
   const y = app.scrollTop;
+  theme.applyTheme();
   if (needsSetup()) {
     document.title = 'Fit';
     app.innerHTML = setup.render();
+    addThemeToggle();
     app.scrollTop = y;
     bar.innerHTML = '';
     document.body.classList.add('setup');
@@ -37,6 +46,7 @@ function rerender() {
   document.body.classList.remove('setup');
   document.title = appName();
   app.innerHTML = TABS.find(t => t.id === cur).mod.render();
+  addThemeToggle();
   app.scrollTop = y;
   renderTabs();
 }
