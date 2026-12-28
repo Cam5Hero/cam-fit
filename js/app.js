@@ -34,13 +34,102 @@ window.__rerender = () => rerender();
 function syncBackground() {
   const on = S.settings?.tabBackgrounds !== false;
   document.body.classList.toggle('bg-off', !on);
-  const key = needsSetup() ? 'settings' : cur;
+  const key = needsSetup() ? 'today' : cur;
   document.querySelectorAll('.bg-layer').forEach(el => el.classList.toggle('on', el.dataset.bg === key));
   document.body.dataset.bg = key;
 }
 
+const side = document.getElementById('sidebar');
+let moving = false;
+let rendering = false, pendingRender = false;
+const desk = () => window.matchMedia('(min-width: 900px)').matches;
+const scrollY = () => (desk() ? window.scrollY : app.scrollTop);
+const setScroll = y => { if (desk()) window.scrollTo(0, y); else app.scrollTop = y; };
+
+function renderSidebar() {
+  if (!side) return;
+  if (needsSetup()) { side.innerHTML = ''; return; }
+  side.innerHTML = '<div class="side-brand"><div class="side-name">' + appName().replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</div><div class="side-sub">Training · Food · Progress</div></div>' +
+    '<div class="side-nav">' + TABS.map(t => '<button class="side-link ' + (t.id === cur ? 'on' : '') + '" data-tab="' + t.id + '" ' + (t.id === cur ? 'aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t.icon + '</svg><span>' + t.label + '</span></button>').join('') + '</div>' +
+    '<div class="side-foot">' + theme.themeToggleHtml() + '</div>';
+}
+
+// Desktop (>= 900px): group the screen's top-level blocks into a 2-column grid.
+// Wrappers are display:contents below 900px, so the mobile layout is unchanged.
+const label = el => (el.querySelector('h2, h1, label.f')?.textContent || el.textContent || '').trim();
+function arrangeDesktop() {
+  if (!desk()) return;
+  const kids = [...app.children];
+  if (!kids.length) return;
+  const setup = needsSetup();
+  const screen = setup ? 'setup' : cur;
+  const span = [], left = [], right = [];
+  const isSpan = el => el.matches('header.top, .seg, .datenav, .banner');
+  const h2 = el => (el.querySelector('h2')?.textContent || '').trim();
+  for (const el of kids) {
+    if (isSpan(el)) { span.push(el); continue; }
+    const t = label(el);
+    let col = 'L';
+    if (screen === 'setup') {
+      col = (el.id === 'su-preview-wrap' || el.id === 'su-custom' || el.id === 'su-err' || el.matches('[data-act="setup.save"]')) ? 'R' : 'L';
+    } else if (screen === 'today') {
+      col = /^(Daily habit|Morning weigh-in|This week)/.test(h2(el)) ? 'R' : 'L';
+    } else if (screen === 'train') {
+      if (el.matches('[data-ex]') || el.matches('[data-act="train.done"]') || /^(Easy walk day|Rest day)/.test(h2(el))) col = 'L';
+      else if (el.classList.contains('rt-card')) col = 'rt';
+      else col = 'R';
+    } else if (screen === 'food') {
+      if (el.classList.contains('foodseg')) col = 'span';
+      else if (/^(Quick add|Favorites)/.test(h2(el))) col = 'R';
+      else if (el.matches('section.card') || el.classList.contains('card')) col = 'L';
+      else col = 'flow';
+    } else if (screen === 'progress') {
+      col = /^(Log weight|Recent entries)/.test(h2(el)) ? 'R' : 'L';
+    } else if (screen === 'settings') {
+      col = /^(Appearance|Backup & data)/.test(h2(el)) || el.tagName === 'P' ? 'R' : 'L';
+    }
+    if (col === 'span') span.push(el);
+    else if (col === 'R') right.push(el);
+    else if (col === 'rt') left.push(el);
+    else if (col === 'flow') { left.push(el); }
+    else left.push(el);
+  }
+  // Food sub-views (recipes, meal plan, tips): flow items across two columns in order.
+  if (screen === 'food') {
+    const flow = left.filter(el => !(el.matches('section.card')));
+    if (flow.length && flow.length === left.length) {
+      left.length = 0;
+      flow.forEach((el, i) => (i % 2 ? right : left).push(el));
+    }
+  }
+  // Train routines: split routine cards across both columns.
+  if (screen === 'train') {
+    const rts = left.filter(el => el.classList.contains('rt-card'));
+    if (rts.length) {
+      const intro = left.filter(el => !el.classList.contains('rt-card'));
+      left.length = 0; left.push(...intro);
+      rts.forEach((el, i) => (i % 2 ? right : left).push(el));
+    }
+  }
+  // Wrap blocks into independent column stacks so a tall card in one column never pushes
+  // down the other column. Moving a focused field fires blur/change, which would re-render
+  // mid-move, so remember focus and restore it afterwards.
+  const ae = document.activeElement;
+  const fid = ae && app.contains(ae) && ae.id ? ae.id : null;
+  let sel = null;
+  try { if (fid && ae.selectionStart != null) sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) {}
+  moving = true;
+  const grid = document.createElement('div');
+  grid.className = 'dgrid' + (setup ? ' setup-grid' : '');
+  const mk = (cls, items) => { const c = document.createElement('div'); c.className = cls; items.forEach(i => c.appendChild(i)); return c; };
+  grid.append(mk('dspan', span), mk('dcol dcol-l', left), mk('dcol dcol-r', right));
+  app.appendChild(grid);
+  moving = false;
+  if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { if (sel) n.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+}
+
 function rerender() {
-  const y = app.scrollTop;
+  const y = scrollY();
   syncBackground();
   theme.applyTheme();
   if (needsSetup()) {
@@ -50,6 +139,9 @@ function rerender() {
     app.scrollTop = y;
     bar.innerHTML = '';
     document.body.classList.add('setup');
+    arrangeDesktop();
+    renderSidebar();
+    setScroll(y);
     return;
   }
   document.body.classList.remove('setup');
@@ -57,11 +149,14 @@ function rerender() {
   app.innerHTML = TABS.find(t => t.id === cur).mod.render();
   addThemeToggle();
   app.scrollTop = y;
+  arrangeDesktop();
+  renderSidebar();
   renderTabs();
+  setScroll(y);
 }
 function go(id) {
-  if (id !== cur) { cur = id; TABS.find(t => t.id === id).mod.enter?.(); app.scrollTop = 0; try { history.replaceState(null, '', '#/' + id); } catch (e) {} }
-  else if (!arguments[1]) app.scrollTop = 0;
+  if (id !== cur) { cur = id; TABS.find(t => t.id === id).mod.enter?.(); (desk() ? window.scrollTo(0, 0) : app.scrollTop = 0); try { history.replaceState(null, '', '#/' + id); } catch (e) {} }
+  else if (!arguments[1]) setScroll(0);
   rerender();
 }
 ui.rerender = rerender; ui.go = id => go(id, true);
@@ -73,7 +168,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const fn = ACTIONS[el.dataset.act]; if (fn) fn(el, e);
 });
-const onInput = e => { const el = e.target.closest?.('[data-in]'); if (!el) return; const fn = INPUTS[el.dataset.in]; if (fn) fn(el, e); };
+const onInput = e => { if (moving) return; const el = e.target.closest?.('[data-in]'); if (!el) return; const fn = INPUTS[el.dataset.in]; if (fn) fn(el, e); };
 document.addEventListener('input', onInput);
 document.addEventListener('change', onInput);
 
@@ -88,6 +183,8 @@ onSaveError(() => toast('Could not save: phone storage is full or blocked. Expor
 load();
 rerender();
 navigator.storage?.persist?.().catch(() => {});
+
+window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => rerender());
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(err => console.warn('SW failed', err)));

@@ -1,9 +1,9 @@
-const VERSION = 'camfit-v1.8.0';
+const VERSION = 'camfit-v1.9.0';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/util.js', './js/store.js', './js/logic.js', './js/charts.js', './js/ui.js',
   './js/screens/today.js', './js/screens/train.js', './js/screens/food.js', './js/screens/progress.js', './js/screens/settings.js', './js/screens/setup.js', './js/backup.js', './js/recipes.js', './js/tips.js', './js/screens/meals.js', './js/routines.js', './js/calc.js', './js/theme.js', './js/diagrams.js',
-  './img/bg-today.webp', './img/bg-train.webp', './img/bg-food.webp', './img/bg-progress.webp', './img/bg-settings.webp',
+  './img/bg-today.webp', './img/bg-train.webp', './img/bg-food.webp', './img/bg-progress.webp', './img/bg-settings.webp', './img/bg-today-wide.webp', './img/bg-train-wide.webp', './img/bg-food-wide.webp', './img/bg-progress-wide.webp', './img/bg-settings-wide.webp',
   './icons/apple-touch-icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/favicon-32.png'
 ];
 self.addEventListener('install', e => {
