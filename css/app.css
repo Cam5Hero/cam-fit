@@ -623,3 +623,44 @@ body:not(.bg-off) #app > p.small.muted:last-child{
 :root[data-theme="light"] body:not(.bg-off) #app > p.small.muted:last-child{background:rgba(250,249,246,.74);border-color:rgba(120,112,98,.22)}
 :root[data-theme="light"] body:not(.bg-off) .diag-toggle{color:#2c5a42}
 :root:not([data-theme="light"]) body:not(.bg-off) .btn.danger{color:#d68a8a}
+
+/* ===== v1.9.1: light-mode transparency pass ===== */
+/* Remove the full-width light header frost band so the photo shows right up to the top */
+:root[data-theme="light"] .bg-scrim::before{display:none}
+:root[data-theme="light"] body:not(.bg-off){
+  --text:#23262b;
+  --muted:#2a2e34;
+  --card-bg:rgba(250,249,246,.50);
+  --card-line:rgba(120,112,98,.34);
+  --inner-bg:rgba(250,249,246,.30);
+  --hair:rgba(120,112,98,.26);
+}
+:root[data-theme="light"] body:not(.bg-off) .card,
+:root[data-theme="light"] body:not(.bg-off) .stat,
+:root[data-theme="light"] body:not(.bg-off) .status,
+:root[data-theme="light"] body:not(.bg-off) .banner,
+:root[data-theme="light"] body:not(.bg-off) .seg,
+:root[data-theme="light"] body:not(.bg-off) .theme-toggle{
+  -webkit-backdrop-filter:blur(15px) saturate(1.1);
+  backdrop-filter:blur(15px) saturate(1.1);
+}
+:root[data-theme="light"] body:not(.bg-off) .seg button.on{background:rgba(250,249,246,.55)}
+/* Compact frosted pill only behind the header title block */
+:root[data-theme="light"] body:not(.bg-off) header.top > div:first-child{
+  flex:0 1 auto;margin-right:auto;padding:6px 14px 8px;border-radius:14px;
+  background:rgba(250,249,246,.62);
+  -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
+  border:1px solid rgba(120,112,98,.16);
+}
+:root[data-theme="light"] body:not(.bg-off) .top .meta-note{
+  padding:4px 10px;border-radius:999px;background:rgba(250,249,246,.62);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+:root[data-theme="light"] body:not(.bg-off) .datenav .mid{background:rgba(250,249,246,.66)}
+:root[data-theme="light"] body:not(.bg-off) .dcol > p.small.muted:last-child,
+:root[data-theme="light"] body:not(.bg-off) #app > p.small.muted:last-child{background:rgba(250,249,246,.45)}
+:root[data-theme="light"] body:not(.bg-off){--eyebrow:#332712}
+:root[data-theme="light"] body:not(.bg-off) .datenav .btn{background:rgba(250,249,246,.62)}
+:root[data-theme="light"] body:not(.bg-off) .diag-toggle{color:#234a36;background:rgba(250,249,246,.50)}
+:root[data-theme="light"] body:not(.bg-off) .btn.danger{color:#6e3434}
+:root[data-theme="light"] body:not(.bg-off) .btn.icon.danger, :root[data-theme="light"] body:not(.bg-off) .btn.sm.danger{background:rgba(250,249,246,.50)}
