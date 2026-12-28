@@ -28,7 +28,9 @@ export function defaults() {
       startDate: null, startWeight: null, goalWeight: null, paceLow: null, paceHigh: null,
       kcalTarget: null, proteinTarget: null, kcalFloor: null, stepTarget: null,
       programStart: ymd(), upperInc: 5, lowerInc: 10,
-      firstName: ''
+      firstName: '',
+      // Smart setup profile (optional; used to calculate targets).
+      sex: null, age: null, heightIn: null, activity: null, goalKind: null, pace: null, targetsManual: false
     },
     split: cloneSplit(r.split),
     plans: clonePlans(r.plans),
