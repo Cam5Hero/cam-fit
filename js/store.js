@@ -31,7 +31,8 @@ export function defaults() {
       firstName: '',
       // Smart setup profile (optional; used to calculate targets).
       sex: null, age: null, heightIn: null, activity: null, goalKind: null, pace: null, targetsManual: false,
-      theme: 'dark'
+      theme: 'dark',
+      tabBackgrounds: true
     },
     split: cloneSplit(r.split),
     plans: clonePlans(r.plans),
@@ -58,6 +59,7 @@ export function normalize(obj) {
   out.settings = { ...d.settings, ...(src.settings || {}) };
   out.settings.firstName = cleanFirstName(out.settings.firstName);
   out.settings.theme = out.settings.theme === 'light' ? 'light' : 'dark';
+  out.settings.tabBackgrounds = out.settings.tabBackgrounds !== false;
   out.split = cloneSplit(routine.split);
   for (const k of Object.keys(out.split)) if (src.split && src.split[k]) out.split[k] = { ...out.split[k], ...src.split[k] };
   const defPlans = clonePlans(routine.plans);

@@ -1,4 +1,4 @@
-import { load, onSaveError, needsSetup, appName } from './store.js';
+import { load, onSaveError, needsSetup, appName, S } from './store.js';
 import * as setup from './screens/setup.js';
 import { ui, toast } from './ui.js';
 import * as theme from './theme.js';
@@ -31,8 +31,17 @@ function addThemeToggle() {
 }
 window.__rerender = () => rerender();
 
+function syncBackground() {
+  const on = S.settings?.tabBackgrounds !== false;
+  document.body.classList.toggle('bg-off', !on);
+  const key = needsSetup() ? 'settings' : cur;
+  document.querySelectorAll('.bg-layer').forEach(el => el.classList.toggle('on', el.dataset.bg === key));
+  document.body.dataset.bg = key;
+}
+
 function rerender() {
   const y = app.scrollTop;
+  syncBackground();
   theme.applyTheme();
   if (needsSetup()) {
     document.title = 'Fit';
